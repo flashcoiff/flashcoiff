@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flash Coiff">
+<meta name="theme-color" content="#c9a84c">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Flash Coiff — Revenus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dim: #7a6028;
+    --bg: #0d0b18;
+    --bg2: #16112a;
+    --bg3: #1e1635;
+    --card: rgba(255,255,255,0.045);
+    --card-border: rgba(201,168,76,0.18);
+    --green: #6dcc7a;
+    --text: #f0e8d0;
+    --text-dim: #8a7a60;
+    --red: #e07060;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-bottom: calc(80px + var(--safe-bot));
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(160deg, #1a1230 0%, #0d0b18 100%);
+    border-bottom: 1px solid var(--card-border);
+    padding: calc(var(--safe-top) + 14px) 20px 14px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; }
+  .header-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--gold); letter-spacing: 0.5px; }
+  .header-sub { font-size: 11px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-top: 1px; }
+  .month-nav { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .month-btn { background: none; border: 1px solid var(--card-border); color: var(--gold); border-radius: 8px; padding: 6px 14px; font-size: 15px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s; }
+  .month-btn:active { background: var(--gold-dim); }
+  .month-label { flex: 1; text-align: center; font-family: 'Playfair Display', serif; font-size: 18px; color: var(--text); }
+
+  /* ── TABS ── */
+  .tabs { display: flex; padding: 12px 16px 0; gap: 4px; border-bottom: 1px solid var(--card-border); position: sticky; top: 110px; z-index: 99; background: var(--bg); }
+  .tab { flex: 1; background: none; border: none; color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 9px 4px 10px; cursor: pointer; border-bottom: 2px solid transparent; transition: all .2s; letter-spacing: 0.3px; }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── CONTENT ── */
+  .content { padding: 16px; }
+
+  /* ── CARDS ── */
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+
+  /* ── SAISIE ── */
+  .input-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); }
+  select, input[type=number] {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(201,168,76,0.3);
+    color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 16px;
+    font-family: 'DM Sans', sans-serif; outline: none; appearance: none;
+    -webkit-appearance: none;
+  }
+  select { min-width: 110px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23c9a84c' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+  input[type=number] { width: 140px; }
+  input[type=number]::placeholder { color: var(--text-dim); }
+  .add-btn {
+    background: linear-gradient(135deg, var(--gold) 0%, #a07830 100%);
+    color: #0d0b18; border: none; border-radius: 10px; padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer;
+    letter-spacing: 0.5px; transition: transform .15s, opacity .15s; white-space: nowrap;
+  }
+  .add-btn:active { transform: scale(0.97); opacity: 0.85; }
+  .add-btn.saved { background: linear-gradient(135deg, var(--green), #3a9a48); }
+
+  /* ── TABLE ── */
+  .entries-table { width: 100%; border-collapse: collapse; }
+  .entries-table th { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--card-border); }
+  .entries-table td { padding: 10px 8px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+  .entries-table tr:last-child td { border-bottom: none; }
+  .amount-cell { text-align: right; color: var(--green); font-weight: 600; font-size: 15px; }
+  .day-name { color: var(--text-dim); font-size: 12px; }
+  .del-btn { background: rgba(224,112,96,0.12); border: 1px solid rgba(224,112,96,0.3); color: var(--red); border-radius: 6px; padding: 3px 9px; font-size: 13px; cursor: pointer; }
+  .del-btn:active { background: rgba(224,112,96,0.3); }
+  .total-row td { color: var(--gold); font-weight: 700; font-size: 16px; border-top: 1px solid var(--gold-dim); border-bottom: none; padding-top: 12px; }
+  .empty-msg { color: var(--text-dim); font-size: 13px; text-align: center; padding: 20px 0; }
+
+  /* ── WEEK CARDS ── */
+  .week-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .week-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .week-label { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
+  .week-total { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--green); }
+  .week-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .week-day { text-align: center; }
+  .wday-name { font-size: 9px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+  .wday-num { font-size: 11px; color: var(--text-dim); margin-bottom: 3px; }
+  .wday-amt { font-size: 12px; font-weight: 600; }
+  .wday-amt.has-val { color: var(--green); }
+  .wday-amt.no-val { color: rgba(255,255,255,0.12); }
+  .wday-outside { opacity: 0.25; }
+  .month-total-card { background: rgba(201,168,76,0.08); border: 1px solid var(--gold); border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .month-total-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+  .month-total-val { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); }
+
+  /* ── ANNUAL ── */
+  .annual-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.04); cursor: pointer; }
+  .annual-row:last-child { border-bottom: none; }
+  .annual-month-name { width: 80px; font-size: 14px; color: var(--text); }
+  .annual-month-name.current { color: var(--gold); font-weight: 600; }
+  .annual-bar-wrap { flex: 1; background: rgba(255,255,255,0.06); border-radius: 4px; height: 6px; overflow: hidden; }
+  .annual-bar { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width .5s ease; }
+  .annual-amount { width: 90px; text-align: right; font-size: 14px; font-weight: 600; color: var(--green); }
+  .annual-amount.zero { color: var(--text-dim); font-weight: 400; }
+  .year-total-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0 4px; border-top: 1px solid var(--gold-dim); margin-top: 4px; }
+  .year-total-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+  .year-total-val { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--gold); }
+  .year-nav { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 16px; }
+  .year-nav-btn { background: none; border: 1px solid var(--card-border); color: var(--gold); border-radius: 8px; padding: 5px 14px; font-size: 14px; cursor: pointer; }
+  .year-label { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); min-width: 60px; text-align: center; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    padding: 10px 20px calc(10px + var(--safe-bot));
+    background: rgba(13,11,24,0.95); border-top: 1px solid var(--card-border);
+    backdrop-filter: blur(20px);
+    display: flex; justify-content: space-around; z-index: 200;
+  }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: var(--text-dim); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 10px; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 10px; transition: color .2s; }
+  .nav-item.active { color: var(--gold); }
+  .nav-icon { font-size: 22px; line-height: 1; }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; top: calc(var(--safe-top) + 70px); left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--green); color: #0d0b18; padding: 10px 22px; border-radius: 30px; font-weight: 600; font-size: 14px; opacity: 0; transition: opacity .25s, transform .25s; z-index: 999; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── INSTALL BANNER ── */
+  .install-banner { background: rgba(201,168,76,0.12); border: 1px solid var(--gold); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: none; }
+  .install-banner.visible { display: block; }
+  .install-banner p { font-size: 13px; color: var(--text); line-height: 1.6; }
+  .install-banner strong { color: var(--gold); }
+  .install-close { float: right; background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; margin-left: 8px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="header-title">✂ Flash Coiff</div>
+      <div class="header-sub">Suivi des revenus</div>
+    </div>
+  </div>
+  <div class="month-nav" id="monthNav">
+    <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+    <div class="month-label" id="monthLabel">—</div>
+    <button class="month-btn" onclick="changeMonth(1)">›</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="tabBar">
+  <button class="tab active" onclick="switchTab('saisie', this)">✏️ Saisie</button>
+  <button class="tab" onclick="switchTab('semaines', this)">📅 Semaines</button>
+  <button class="tab" onclick="switchTab('annuel', this)">📆 Annuel</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Sauvegardé !</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ═══ SAISIE ═══ -->
+  <div class="screen active" id="screen-saisie">
+    <div class="card">
+      <div class="card-title">Ajouter un revenu</div>
+      <div class="input-row">
+        <div class="input-group">
+          <span class="input-label">Jour</span>
+          <select id="daySelect"></select>
+        </div>
+        <div class="input-group">
+          <span class="input-label">Montant ($)</span>
+          <input type="number" id="amountInput" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+        </div>
+        <button class="add-btn" id="addBtn" onclick="addRevenu()">Ajouter</button>
+      </div>
+    </div>
+
+    <div class="card" id="entriesCard">
+      <div class="card-title" id="entriesTitle">Entrées du mois</div>
+      <div id="entriesList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SEMAINES ═══ -->
+  <div class="screen" id="screen-semaines">
+    <div id="weeksContent"></div>
+  </div>
+
+  <!-- ═══ ANNUEL ═══ -->
+  <div class="screen" id="screen-annuel">
+    <div class="year-nav">
+      <button class="year-nav-btn" onclick="changeYear(-1)">‹</button>
+      <div class="year-label" id="yearLabel">2025</div>
+      <button class="year-nav-btn" onclick="changeYear(1)">›</button>
+    </div>
+    <div class="card">
+      <div id="annualContent"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-saisie" onclick="switchTab('saisie', null, 'nav-saisie')">
+    <span class="nav-icon">✏️</span>Saisie
+  </button>
+  <button class="nav-item" id="nav-semaines" onclick="switchTab('semaines', null, 'nav-semaines')">
+    <span class="nav-icon">📅</span>Semaines
+  </button>
+  <button class="nav-item" id="nav-annuel" onclick="switchTab('annuel', null, 'nav-annuel')">
+    <span class="nav-icon">📆</span>Annuel
+  </button>
+</div>
+
+<script>
+// ── STATE ──
+const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const DAYS_SHORT = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+const DAYS_LONG  = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+
+let today = new Date();
+let viewMonth = today.getMonth();
+let viewYear  = today.getFullYear();
+let viewYearAnnual = today.getFullYear();
+let currentTab = 'saisie';
+
+// Storage
+function storageGet(key) {
+  try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
+}
+function storageSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+let revenus = storageGet('flashcoiff_revenus');
+
+function dateKey(y, m, d) {
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+function daysInMonth(y, m) { return new Date(y, m+1, 0).getDate(); }
+function fmt(n) {
+  if (!n && n !== 0) return '—';
+  return new Intl.NumberFormat('fr-CA', {style:'currency', currency:'CAD', minimumFractionDigits:2}).format(n);
+}
+
+// ── MONTH NAV ──
+function changeMonth(dir) {
+  viewMonth += dir;
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  render();
+}
+function changeYear(dir) {
+  viewYearAnnual += dir;
+  renderAnnual();
+}
+
+// ── TABS ──
+function switchTab(tab, tabEl, navId) {
+  currentTab = tab;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  if (navId) document.getElementById(navId).classList.add('active');
+  // sync both tab bar and nav bar
+  const tabIdx = ['saisie','semaines','annuel'].indexOf(tab);
+  document.querySelectorAll('.tab')[tabIdx]?.classList.add('active');
+  document.getElementById('nav-' + tab)?.classList.add('active');
+  // hide month nav on annual
+  document.getElementById('monthNav').style.display = tab === 'annuel' ? 'none' : 'flex';
+  render();
+}
+
+// ── SAISIE ──
+function populateDaySelect() {
+  const sel = document.getElementById('daySelect');
+  const days = daysInMonth(viewYear, viewMonth);
+  sel.innerHTML = '';
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(viewYear, viewMonth, d);
+    const opt = document.createElement('option');
+    opt.value = d;
+    opt.text = `${d} ${DAYS_SHORT[dt.getDay()]}`;
+    sel.appendChild(opt);
+    if (viewYear === today.getFullYear() && viewMonth === today.getMonth() && d === today.getDate())
+      opt.selected = true;
+  }
+}
+
+function addRevenu() {
+  const day = parseInt(document.getElementById('daySelect').value);
+  const val = parseFloat(document.getElementById('amountInput').value);
+  if (isNaN(val) || val < 0) return;
+  const key = dateKey(viewYear, viewMonth, day);
+  revenus[key] = val;
+  storageSet('flashcoiff_revenus', revenus);
+  document.getElementById('amountInput').value = '';
+  showToast();
+  render();
+}
+
+function deleteRevenu(key) {
+  delete revenus[key];
+  storageSet('flashcoiff_revenus', revenus);
+  render();
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function renderEntries() {
+  const days = daysInMonth(viewYear, viewMonth);
+  const entries = [];
+  let total = 0;
+  for (let d = 1; d <= days; d++) {
+    const key = dateKey(viewYear, viewMonth, d);
+    if (revenus[key] !== undefined) {
+      entries.push({ key, d, v: revenus[key] });
+      total += revenus[key];
+    }
+  }
+  const el = document.getElementById('entriesList');
+  document.getElementById('entriesTitle').textContent = `Entrées — ${MONTHS[viewMonth]} ${viewYear}`;
+  if (entries.length === 0) {
+    el.innerHTML = '<div class="empty-msg">Aucune entrée ce mois.</div>';
+    return;
+  }
+  let html = `<table class="entries-table">
+    <thead><tr><th>Date</th><th>Jour</th><th style="text-align:right">Revenu</th><th></th></tr></thead>
+    <tbody>`;
+  entries.forEach(({key, d, v}) => {
+    const dt = new Date(viewYear, viewMonth, d);
+    html += `<tr>
+      <td>${d} ${MONTHS[viewMonth].slice(0,3)}</td>
+      <td class="day-name">${DAYS_SHORT[dt.getDay()]}</td>
+      <td class="amount-cell">${fmt(v)}</td>
+      <td><button class="del-btn" onclick="deleteRevenu('${key}')">✕</button></td>
+    </tr>`;
+  });
+  html += `</tbody><tfoot><tr class="total-row">
+    <td colspan="2">Total</td>
+    <td class="amount-cell" style="color:var(--gold)">${fmt(total)}</td>
+    <td></td>
+  </tr></tfoot></table>`;
+  el.innerHTML = html;
+}
+
+// ── SEMAINES ──
+function getMonthWeeks(y, m) {
+  const days = daysInMonth(y, m);
+  const weeks = [];
+  let week = [];
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(y, m, d);
+    week.push({ d, dow: dt.getDay() });
+    if (dt.getDay() === 6 || d === days) {
+      weeks.push([...week]);
+      week = [];
+    }
+  }
+  return weeks;
+}
+
+function renderWeeks() {
+  const weeks = getMonthWeeks(viewYear, viewMonth);
+  const days = daysInMonth(viewYear, viewMonth);
+  let monthTotal = 0;
+  for (let d = 1; d <= days; d++) {
+    monthTotal += revenus[dateKey(viewYear, viewMonth, d)] || 0;
+  }
+
+  let html = '';
+  weeks.forEach((week, wi) => {
+    let weekTotal = 0;
+    week.forEach(({d}) => { weekTotal += revenus[dateKey(viewYear, viewMonth, d)] || 0; });
+
+    const firstDay = week[0].d, lastDay = week[week.length-1].d;
+    html += `<div class="week-card">
+      <div class="week-header">
+        <div class="week-label">Sem. ${wi+1} · ${firstDay}–${lastDay} ${MONTHS[viewMonth].slice(0,3)}</div>
+        <div class="week-total">${weekTotal > 0 ? fmt(weekTotal) : '—'}</div>
+      </div>
+      <div class="week-days">`;
+
+    // Fill empty leading days (Mon-based display)
+    const firstDow = week[0].dow; // 0=Sun
+    // Show Sun–Sat columns
+    for (let col = 0; col < 7; col++) {
+      const dayObj = week.find(w => w.dow === col);
+      if (dayObj) {
+        const v = revenus[dateKey(viewYear, viewMonth, dayObj.d)];
+        html += `<div class="week-day">
+          <div class="wday-name">${DAYS_SHORT[col]}</div>
+          <div class="wday-num">${dayObj.d}</div>
+          <div class="wday-amt ${v ? 'has-val' : 'no-val'}">${v ? '$'+v.toFixed(0) : '·'}</div>
+        </div>`;
+      } else {
+        html += `<div class="week-day wday-outside"><div class="wday-name">${DAYS_SHORT[col]}</div><div class="wday-num">—</div><div class="wday-amt no-val">·</div></div>`;
+      }
+    }
+    html += `</div></div>`;
+  });
+
+  html += `<div class="month-total-card">
+    <div class="month-total-label">Total ${MONTHS[viewMonth]}</div>
+    <div class="month-total-val">${fmt(monthTotal)}</div>
+  </div>`;
+
+  document.getElementById('weeksContent').innerHTML = html;
+}
+
+// ── ANNUEL ──
+function renderAnnual() {
+  document.getElementById('yearLabel').textContent = viewYearAnnual;
+  const totals = MONTHS.map((name, mi) => {
+    let t = 0;
+    const days = daysInMonth(viewYearAnnual, mi);
+    for (let d = 1; d <= days; d++) t += revenus[dateKey(viewYearAnnual, mi, d)] || 0;
+    return { name, total: t };
+  });
+  const max = Math.max(...totals.map(x => x.total), 1);
+  const yearTotal = totals.reduce((s, x) => s + x.total, 0);
+
+  let html = '';
+  totals.forEach(({name, total}, mi) => {
+    const isCurrent = mi === today.getMonth() && viewYearAnnual === today.getFullYear();
+    const pct = (total / max * 100).toFixed(1);
+    html += `<div class="annual-row" onclick="goToMonth(${mi})">
+      <div class="annual-month-name ${isCurrent ? 'current' : ''}">${name}${isCurrent ? ' ◂' : ''}</div>
+      <div class="annual-bar-wrap"><div class="annual-bar" style="width:${total > 0 ? pct : 0}%"></div></div>
+      <div class="annual-amount ${total > 0 ? '' : 'zero'}">${total > 0 ? fmt(total) : '—'}</div>
+    </div>`;
+  });
+
+  html += `<div class="year-total-row">
+    <div class="year-total-label">Total ${viewYearAnnual}</div>
+    <div class="year-total-val">${fmt(yearTotal)}</div>
+  </div>`;
+
+  document.getElementById('annualContent').innerHTML = html;
+}
+
+function goToMonth(mi) {
+  viewMonth = mi;
+  viewYear = viewYearAnnual;
+  switchTab('semaines');
+}
+
+// ── MAIN RENDER ──
+function render() {
+  document.getElementById('monthLabel').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+  populateDaySelect();
+  if (currentTab === 'saisie') renderEntries();
+  if (currentTab === 'semaines') renderWeeks();
+  if (currentTab === 'annuel') renderAnnual();
+}
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
